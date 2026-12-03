@@ -274,6 +274,22 @@ Run inference in a second terminal once the server is ready.
 .venv-svg-vllm/bin/python infer_vllm.py /path/to/image.png
 ```
 
+### CPU only (no NVIDIA GPU)
+
+`infer_cpu.py` runs the same pipeline on the CPU. It redirects the model
+code's hard-coded `.cuda()` / `torch.autocast("cuda")` calls to the CPU, keeps
+BF16 weights (fast on CPUs with AVX512-BF16 or AMX), loads the weights without
+a second in-memory copy so it fits in about 16 GB of RAM, and streams tokens to
+`<out>.partial.txt` while it runs. Install the Transformers dependencies above,
+then:
+
+```bash
+.venv-svg-hf/bin/python infer_cpu.py /path/to/photo.jpg --out output --temperature 0.6
+```
+
+On a 4-vCPU Xeon with AMX it generated a 13,000-token SVG of a street photo at
+about 8 tokens/s (about 29 minutes).
+
 ## Citation
 
 ```bibtex
